@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="The Hill Scraper API by Piloterr – scrape The Hill data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=thehill-scraper"><img src="images/banner.png" alt="The Hill Scraper API by Piloterr – scrape The Hill data as JSON" width="100%"></a>
 </p>
 
 # The Hill Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=thehill-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr The Hill Scraper API** lets you extract public data from The Hill as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **The Hill Article API** — Read one The Hill story: headline, byline, timestamps, and paragraphs.
-- **The Hill Search API** — List The Hill stories from the front page or a keyword.
+- **The Hill Article API** — Get the headline, summary, byline, date and full text of a story from The Hill, a US political news site, from its URL, for monitoring and analysis.
+- **The Hill Search API** — List stories from the front page of The Hill, a US political news site, or filter them by keyword, with titles and URLs for news monitoring.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [The Hill Article API](#the-hill-article-api) | `/v2/thehill/article` | 100 | Read one The Hill story |
-| [The Hill Search API](#the-hill-search-api) | `/v2/thehill/search` | 100 | List The Hill stories from the front page or a keyword. |
+| [The Hill Article API](#the-hill-article-api) | `/v2/thehill/article` | 100 | Get the headline, summary, byline, date and full text of a story from The Hill, a US political news site, from its URL, for monitoring and analysis. |
+| [The Hill Search API](#the-hill-search-api) | `/v2/thehill/search` | 100 | List stories from the front page of The Hill, a US political news site, or filter them by keyword, with titles and URLs for news monitoring. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=thehill-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## The Hill Article API
 
-Read one The Hill story: headline, byline, timestamps, and paragraphs.
+Get the headline, summary, byline, date and full text of a story from The Hill, a US political news site, from its URL, for monitoring and analysis.
 
 `GET | POST https://api.piloterr.com/v2/thehill/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one The Hill story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | The Hill article URL. |
+| `query` | string | ✅ | Full URL of a story on thehill.com, such as a url value returned by The Hill Search. |
 
 ### Python example
 
@@ -88,6 +88,9 @@ type TheHillArticle = {
   paragraphs?: string[];
   description?: string;
   published_at?: string;
+  updated_at?: string;
+  section?: string;
+  image_url?: string;
 };
 
 const params = new URLSearchParams({
@@ -140,16 +143,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the story. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Byline of the story. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
+| `description` | string | Short summary published with the story. |
+| `published_at` | string | Publication date and time, ISO 8601. |
+| `updated_at` | string | Date and time of the last update, ISO 8601, when the page gives one. |
+| `section` | string | Section of the site the story belongs to, such as Administration. |
+| `image_url` | string | URL of the main image, when the page gives one. |
 
 ## The Hill Search API
 
-List The Hill stories from the front page or a keyword.
+List stories from the front page of The Hill, a US political news site, or filter them by keyword, with titles and URLs for news monitoring.
 
 `GET | POST https://api.piloterr.com/v2/thehill/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -157,8 +163,8 @@ List The Hill stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a The Hill URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Keyword that filters the front page titles, or the URL of a listing page on thehill.com. Empty for the front page. |
+| `page` | number | — | Page of the list, 20 stories each. Starts at 1. |
 
 ### Python example
 
@@ -250,10 +256,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories of the requested page, each with title, url and, when the card has one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (stories returned), total_results and total_pages of the listing page read, and next (null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -287,7 +293,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — The Hill plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — The Hill plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=thehill-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -303,7 +309,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/thehill/article` **100**, `/v2/thehill/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/thehill/article` **100**, `/v2/thehill/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=thehill-scraper) for plans.
 
 ### What data does the The Hill API return?
 
@@ -346,20 +352,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=thehill-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=thehill-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=thehill-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=thehill-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>The Hill is a trademark of its respective owner. This repository is not affiliated with or endorsed by The Hill. Examples are released under the MIT license.</sub>
